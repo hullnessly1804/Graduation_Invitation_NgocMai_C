@@ -1,0 +1,91 @@
+<script type="text/javascript">
+        var gk_isXlsx = false; 
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<!-- Khai báo loại tài liệu HTML5 -->
+<html lang="vi">
+  <head>
+    <!-- Phần tiêu đề chứa siêu dữ liệu và liên kết tài nguyên -->
+    <meta charset="UTF-8" />
+    <!-- Đặt mã hóa ký tự UTF-8 để hỗ trợ tiếng Việt -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Đảm bảo trang hiển thị tốt trên mọi thiết bị -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <!-- Kết nối trước tới Google Fonts để tải font nhanh hơn -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Kết nối trước tới tài nguyên tĩnh của Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tải font Roboto (400 và 700) từ Google Fonts -->
+    <link rel="stylesheet" href="style.css" />
+    <!-- Liên kết tới file style.css để định dạng giao diện -->
+    <title>Lễ Tốt Nghiệp</title>
+    <!-- Tiêu đề trang hiển thị trên tab trình duyệt -->
+  </head>
+  <body>
+    <!-- Nội dung chính của trang web -->
+    <main class="container">
+      <img
+        class="grad-img"
+        src="6.png"
+        alt="Hình ảnh tốt nghiệp"
+      />
+      <!-- Hiển thị ảnh cục bộ 6.png, class "grad-img" để định dạng -->
+      <h1 class="title">Sáng thứ 7, 27/9/2025 này chị có thời gian không?</h1>
+      <h2 class="title">Chúng ta hẹn kèo gặp nhau nhé!</h2>
+      <!-- Tiêu đề chính với câu hỏi, class "title" để định dạng -->
+      <div class="buttons">
+        <!-- Nhóm hai nút, class "buttons" để căn giữa -->
+        <button type="button" class="btn btn--yes">Có</button>
+        <!-- Nút "Có", class "btn btn--yes" để xử lý sự kiện -->
+        <button type="button" class="btn btn--no">Không</button>
+        <!-- Nút "Không", class "btn btn--no" để xử lý sự kiện -->
+      </div>
+    </main>
+    <!-- Phần tử chứa thông báo thay thế alert -->
+    <div class="notification" id="notification" style="display: none;">
+      Huhu, tiếc quá! Hy vọng bạn sẽ đổi ý nha! 😊
+    </div>
+
+    <script src="script.js"></script>
+    <!-- Liên kết tới file script.js để xử lý tương tác -->
+  </body>
+</html>
